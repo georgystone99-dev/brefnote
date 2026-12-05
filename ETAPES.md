@@ -6,7 +6,7 @@
 
 - [x] **Backend — Import audio** — Mise en place de l'endpoint FastAPI d'upload, du stockage du fichier audio et de la persistance en base.
 
-- [ ] **Backend — Transcription (STT)** — Intégration du service de transcription (faster-whisper en local ou Groq Whisper) et endpoint de génération du transcript horodaté.
+- [x] **Backend — Transcription (STT)** — Intégration du service de transcription (faster-whisper en local ou Groq Whisper) et endpoint de génération du transcript horodaté.
 
 - [ ] **Backend — Résumé (LLM)** — Intégration du service LLM (Groq / Gemini / Ollama) et endpoint de génération du résumé structuré : points clés, décisions, action items.
 

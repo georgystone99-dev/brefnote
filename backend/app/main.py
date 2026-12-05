@@ -1,12 +1,14 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Optional
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
 from sqlalchemy.orm import Session
 
 from . import db
 from .db import Audio, get_db
+from .stt import STTService, UnsupportedLanguageError, stt_service
 
 
 UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
@@ -66,4 +68,40 @@ async def upload_audio(
         "content_type": audio.content_type,
         "size": audio.size,
         "created_at": audio.created_at,
+    }
+
+
+@app.post("/audio/{audio_id}/transcribe")
+def transcribe_audio(
+    audio_id: int,
+    language: Optional[str] = Query(
+        None,
+        description="Langue forcée. 'fr' ou 'en'. Si omis, détection automatique.",
+    ),
+    session: Session = Depends(get_db),
+):
+    audio = session.get(Audio, audio_id)
+    if not audio:
+        raise HTTPException(status_code=404, detail="Fichier audio introuvable.")
+
+    audio_path = Path(audio.storage_path)
+    if not audio_path.exists():
+        raise HTTPException(status_code=404, detail="Fichier audio introuvable.")
+
+    try:
+        result = stt_service.transcribe(audio_path, language=language)
+    except UnsupportedLanguageError:
+        raise HTTPException(
+            status_code=400,
+            detail="Langue non supportée. Seules le français (fr) et l'anglais (en) sont acceptés.",
+        )
+
+    return {
+        "id": audio.id,
+        "filename": audio.filename,
+        "language": result["language"],
+        "language_probability": result["language_probability"],
+        "duration": result["duration"],
+        "transcript": result["transcript"],
+        "segments": result["segments"],
     }
