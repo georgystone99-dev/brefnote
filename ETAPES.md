@@ -4,7 +4,7 @@
 
 - [x] **Mise en place du squelette du projet** — Initialisation du dépôt, structure du backend FastAPI et du frontend React + Vite, installation des dépendances, création de la base SQLite.
 
-- [ ] **Backend — Import audio** — Mise en place de l'endpoint FastAPI d'upload, du stockage du fichier audio et de la persistance en base.
+- [x] **Backend — Import audio** — Mise en place de l'endpoint FastAPI d'upload, du stockage du fichier audio et de la persistance en base.
 
 - [ ] **Backend — Transcription (STT)** — Intégration du service de transcription (faster-whisper en local ou Groq Whisper) et endpoint de génération du transcript horodaté.
 
