@@ -82,6 +82,24 @@ def test_generate_summary_infers_french_from_transcript(monkeypatch):
     assert result["language"] == "fr"
 
 
+def test_generate_summary_infers_english_from_transcript(monkeypatch):
+    fake = make_llm_service(monkeypatch)
+    result = llm_service.generate_summary(
+        transcript="We decided to review the action items tomorrow.",
+        language=None,
+    )
+    assert result["language"] == "en"
+
+
+def test_generate_summary_infers_french_from_unaccented_transcript(monkeypatch):
+    fake = make_llm_service(monkeypatch)
+    result = llm_service.generate_summary(
+        transcript="Nous avons decide de la reunion.",
+        language=None,
+    )
+    assert result["language"] == "fr"
+
+
 def test_generate_summary_rejects_unsupported_language():
     with pytest.raises(UnsupportedLanguageError):
         llm_service.generate_summary(transcript="Hello.", language="de")

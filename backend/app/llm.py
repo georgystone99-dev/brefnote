@@ -36,7 +36,8 @@ _USER_PROMPT_SUFFIX = {
     ),
 }
 
-_FRENCH_MARKERS = ("être", "décision", "réunion", "action", "notre", "é", "è", "à", "ç", "très")
+_FRENCH_MARKERS = ("être", "décision", "réunion", "notre", "très", "nous", "déjà", "accord", "heure")
+_ENGLISH_MARKERS = ("meeting", "decision", "action", "schedule", "report", "minutes", "the", "will", "please")
 
 
 class LLMServiceError(RuntimeError):
@@ -72,6 +73,8 @@ class LLMService:
         sample = transcript.lower()
         if any(marker in sample for marker in _FRENCH_MARKERS):
             return "fr"
+        if any(marker in sample for marker in _ENGLISH_MARKERS):
+            return "en"
         return "en"
 
     def generate_summary(self, transcript: str, language: Optional[str] = None) -> dict:
