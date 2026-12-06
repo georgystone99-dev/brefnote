@@ -6,6 +6,8 @@ interface SummaryViewProps {
   summary: SummaryResponse | null;
   isGenerating: boolean;
   onGenerate: () => void;
+  onExport: () => void;
+  isExporting: boolean;
 }
 
 const SECTION_LABELS: Record<SummaryLanguage, { keyPoints: string; decisions: string; actionItems: string }> = {
@@ -27,6 +29,8 @@ export default function SummaryView({
   summary,
   isGenerating,
   onGenerate,
+  onExport,
+  isExporting,
 }: SummaryViewProps) {
   const isFrench = language === 'fr';
   const title = isFrench ? 'Résumé (Français)' : 'Summary (English)';
@@ -64,6 +68,15 @@ export default function SummaryView({
         {isGenerating ? 'Génération…' : summary ? 'Régénérer le résumé' : 'Générer le résumé'}
       </button>
       {isGenerating ? <p className="summary-status">Génération du résumé en cours…</p> : null}
+      <button
+        type="button"
+        className="btn btn--secondary"
+        onClick={onExport}
+        disabled={isExporting}
+      >
+        {isExporting ? 'Export en cours…' : 'Exporter en PDF'}
+      </button>
+      {isExporting ? <p className="summary-status">Export du compte-rendu PDF en cours…</p> : null}
       {summary ? (
         <div className="summary-content">
           <p className="summary-text">{summary.summary}</p>

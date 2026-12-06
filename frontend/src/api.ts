@@ -90,3 +90,20 @@ export function generateSummary(
     },
   );
 }
+
+export async function exportPdf(
+  audioId: number,
+  transcript: string,
+  language?: SummaryLanguage,
+): Promise<Blob> {
+  const response = await fetch(`${API_BASE_URL}/audio/${audioId}/export-pdf`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ transcript, language }),
+  });
+  if (!response.ok) {
+    const data = (await response.json().catch(() => null)) as { detail?: string } | null;
+    throw new Error(data?.detail ?? `L'export PDF a échoué (code ${response.status}).`);
+  }
+  return response.blob();
+}

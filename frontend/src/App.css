@@ -198,6 +198,11 @@ body {
   cursor: not-allowed;
 }
 
+.btn--secondary {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
 /* ---------- Message d'erreur ---------- */
 
 .error-banner {

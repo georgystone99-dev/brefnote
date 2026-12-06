@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { UploadResponse, TranscriptionResponse, SummaryResponse, SummaryLanguage } from './api';
-import { generateSummary, transcribeAudio, uploadAudio } from './api';
+import { exportPdf, generateSummary, transcribeAudio, uploadAudio } from './api';
 import UploadZone from './components/UploadZone';
 import TranscriptionView from './components/TranscriptionView';
 import SummaryView from './components/SummaryView';
@@ -14,6 +14,7 @@ export default function App() {
   const [isUploading, setIsUploading] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleFileSelected(file: File) {
@@ -70,6 +71,29 @@ export default function App() {
     }
   }
 
+  async function handleExportPdf() {
+    if (!audio || !transcription) {
+      return;
+    }
+    setIsExporting(true);
+    setError(null);
+    try {
+      const blob = await exportPdf(audio.id, transcription.transcript, language);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `compte-rendu_${audio.id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'L\'export PDF a échoué.');
+    } finally {
+      setIsExporting(false);
+    }
+  }
+
   const summary = summaries[language] ?? null;
 
   return (
@@ -111,6 +135,8 @@ export default function App() {
               summary={summary}
               isGenerating={isGenerating}
               onGenerate={handleGenerateSummary}
+              onExport={handleExportPdf}
+              isExporting={isExporting}
             />
           </>
         ) : null}
