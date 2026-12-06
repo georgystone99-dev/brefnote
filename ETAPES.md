@@ -8,7 +8,7 @@
 
 - [x] **Backend — Transcription (STT)** — Intégration du service de transcription (faster-whisper en local ou Groq Whisper) et endpoint de génération du transcript horodaté.
 
-- [ ] **Backend — Résumé (LLM)** — Intégration du service LLM (Groq / Gemini / Ollama) et endpoint de génération du résumé structuré : points clés, décisions, action items.
+- [x] **Backend — Résumé (LLM)** — Intégration du service LLM (Groq / Gemini / Ollama) et endpoint de génération du résumé structuré : points clés, décisions, action items.
 
 - [ ] **Backend — Export PDF** — Implémentation de la génération du compte-rendu PDF (ReportLab / WeasyPrint / fpdf2) et endpoint d'export.
 

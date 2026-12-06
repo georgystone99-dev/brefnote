@@ -4,10 +4,12 @@ from typing import Optional
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from . import db
+from . import db, llm
 from .db import Audio, get_db
+from .llm import LLMService, LLMServiceError, llm_service
 from .stt import STTService, UnsupportedLanguageError, stt_service
 
 
@@ -93,7 +95,7 @@ def transcribe_audio(
     except UnsupportedLanguageError:
         raise HTTPException(
             status_code=400,
-            detail="Langue non supportée. Seules le français (fr) et l'anglais (en) sont acceptés.",
+            detail="Langue non supportée. Seules le français (fr) et l'anglais (en) sont acceptées.",
         )
 
     return {
@@ -104,4 +106,47 @@ def transcribe_audio(
         "duration": result["duration"],
         "transcript": result["transcript"],
         "segments": result["segments"],
+    }
+
+
+class SummaryRequest(BaseModel):
+    transcript: str = Field(..., min_length=1)
+    language: Optional[str] = Field(
+        None,
+        description="Langue de la transcription. 'fr' ou 'en'. Si omis, détection automatique.",
+    )
+
+
+@app.post("/audio/{audio_id}/summary")
+def generate_summary(
+    audio_id: int,
+    summary_request: SummaryRequest,
+    session: Session = Depends(get_db),
+):
+    audio = session.get(Audio, audio_id)
+    if not audio:
+        raise HTTPException(status_code=404, detail="Fichier audio introuvable.")
+
+    try:
+        result = llm_service.generate_summary(
+            transcript=summary_request.transcript,
+            language=summary_request.language,
+        )
+    except llm.UnsupportedLanguageError:
+        raise HTTPException(
+            status_code=400,
+            detail="Langue non supportée. Seules le français (fr) et l'anglais (en) sont acceptées.",
+        )
+    except LLMServiceError:
+        raise HTTPException(status_code=503, detail="Service de résumé LLM indisponible.")
+
+    return {
+        "id": audio.id,
+        "audio_id": audio.id,
+        "filename": audio.filename,
+        "language": result["language"],
+        "summary": result["summary"],
+        "key_points": result["key_points"],
+        "decisions": result["decisions"],
+        "action_items": result["action_items"],
     }
