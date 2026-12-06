@@ -10,7 +10,7 @@
 
 - [x] **Backend — Résumé (LLM)** — Intégration du service LLM (Groq / Gemini / Ollama) et endpoint de génération du résumé structuré : points clés, décisions, action items.
 
-- [ ] **Backend — Export PDF** — Implémentation de la génération du compte-rendu PDF (ReportLab / WeasyPrint / fpdf2) et endpoint d'export.
+- [x] **Backend — Export PDF** — Implémentation de la génération du compte-rendu PDF (ReportLab / WeasyPrint / fpdf2) et endpoint d'export.
 
 - [ ] **Frontend — Upload et affichage** — Création de la page d'upload audio, de l'affichage du transcript et de la visualisation du résumé.
 

@@ -4,3 +4,4 @@ sqlalchemy
 python-multipart
 faster-whisper
 groq
+fpdf2

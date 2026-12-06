@@ -4,12 +4,14 @@ from typing import Optional
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from . import db, llm
 from .db import Audio, get_db
 from .llm import LLMService, LLMServiceError, llm_service
+from .report import report_service
 from .stt import STTService, UnsupportedLanguageError, stt_service
 
 
@@ -114,6 +116,55 @@ class SummaryRequest(BaseModel):
     language: Optional[str] = Field(
         None,
         description="Langue de la transcription. 'fr' ou 'en'. Si omis, détection automatique.",
+    )
+
+
+class ExportReportRequest(BaseModel):
+    transcript: str = Field(..., min_length=1)
+    language: Optional[str] = Field(
+        None,
+        description="Langue de la transcription. 'fr' ou 'en'. Si omis, détection automatique.",
+    )
+
+
+@app.post("/audio/{audio_id}/export-pdf")
+def export_report(
+    audio_id: int,
+    export_report_request: ExportReportRequest,
+    session: Session = Depends(get_db),
+) -> Response:
+    audio = session.get(Audio, audio_id)
+    if not audio:
+        raise HTTPException(status_code=404, detail="Fichier audio introuvable.")
+
+    audio_path = Path(audio.storage_path)
+    if not audio_path.exists():
+        raise HTTPException(status_code=404, detail="Fichier audio introuvable.")
+
+    try:
+        french_summary = llm_service.generate_summary(
+            transcript=export_report_request.transcript,
+            language="fr",
+        )
+        english_summary = llm_service.generate_summary(
+            transcript=export_report_request.transcript,
+            language="en",
+        )
+    except LLMServiceError:
+        raise HTTPException(status_code=503, detail="Service de résumé LLM indisponible.")
+
+    pdf_bytes = report_service.generate_report_pdf(
+        title=audio.original_name,
+        date=audio.created_at,
+        transcript=export_report_request.transcript,
+        french_summary=french_summary,
+        english_summary=english_summary,
+    )
+
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="compte_rendu_{audio_id}.pdf"'},
     )
 
 
