@@ -1,122 +1,123 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import type { UploadResponse, TranscriptionResponse, SummaryResponse, SummaryLanguage } from './api';
+import { generateSummary, transcribeAudio, uploadAudio } from './api';
+import UploadZone from './components/UploadZone';
+import TranscriptionView from './components/TranscriptionView';
+import SummaryView from './components/SummaryView';
+import { formatFileSize } from './utils';
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [audio, setAudio] = useState<UploadResponse | null>(null);
+  const [transcription, setTranscription] = useState<TranscriptionResponse | null>(null);
+  const [summaries, setSummaries] = useState<Record<string, SummaryResponse>>({});
+  const [language, setLanguage] = useState<SummaryLanguage>('fr');
+  const [isUploading, setIsUploading] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleFileSelected(file: File) {
+    setError(null);
+    setIsUploading(true);
+    try {
+      const result = await uploadAudio(file);
+      setAudio(result);
+      setTranscription(null);
+      setSummaries({});
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'L\'upload du fichier audio a échoué.');
+    } finally {
+      setIsUploading(false);
+    }
+  }
+
+  async function handleTranscribe() {
+    if (!audio) {
+      return;
+    }
+    setIsTranscribing(true);
+    setError(null);
+    try {
+      const result = await transcribeAudio(audio.id);
+      setTranscription(result);
+      setSummaries({});
+      setLanguage(result.language === 'fr' ? 'fr' : 'en');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'La transcription a échoué.');
+    } finally {
+      setIsTranscribing(false);
+    }
+  }
+
+  function handleLanguageChange(next: SummaryLanguage) {
+    setLanguage(next);
+  }
+
+  async function handleGenerateSummary() {
+    if (!audio || !transcription) {
+      return;
+    }
+    setIsGenerating(true);
+    setError(null);
+    try {
+      const result = await generateSummary(audio.id, transcription.transcript, language);
+      setSummaries((prev) => ({ ...prev, [result.language]: result }));
+      setLanguage(result.language === 'fr' ? 'fr' : 'en');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'La génération du résumé a échoué.');
+    } finally {
+      setIsGenerating(false);
+    }
+  }
+
+  const summary = summaries[language] ?? null;
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <div className="app">
+      <header className="app-header">
+        <h1>Brefnote</h1>
+        <p>Transcription et résumés bilingues de vos réunions</p>
+      </header>
+      <main className="app-main">
+        {error ? <div className="error-banner" role="alert">{error}</div> : null}
+        <section className="card">
+          <h2 className="card-title">1. Importer un audio</h2>
+          <UploadZone onFileSelected={handleFileSelected} isUploading={isUploading} />
+          {audio && !transcription ? (
+            <div className="audio-file">
+              <div className="audio-file__info">
+                <span className="audio-file__name">{audio.original_name}</span>
+                <span className="audio-file__meta">
+                  {formatFileSize(audio.size)} · {new Date(audio.created_at).toLocaleString('fr-FR')}
+                </span>
+              </div>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={handleTranscribe}
+                disabled={isTranscribing}
+              >
+                {isTranscribing ? 'Transcription en cours…' : 'Transcrire'}
+              </button>
+            </div>
+          ) : null}
+        </section>
+        {transcription ? (
+          <>
+            <TranscriptionView transcription={transcription} />
+            <SummaryView
+              language={language}
+              onLanguageChange={handleLanguageChange}
+              summary={summary}
+              isGenerating={isGenerating}
+              onGenerate={handleGenerateSummary}
+            />
+          </>
+        ) : null}
+      </main>
+      <footer className="app-footer">
+        Brefnote — transcription et résumés intelligents de vos réunions.
+      </footer>
+    </div>
+  );
 }
-
-export default App

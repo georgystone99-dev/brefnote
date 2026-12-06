@@ -12,6 +12,6 @@
 
 - [x] **Backend — Export PDF** — Implémentation de la génération du compte-rendu PDF (ReportLab / WeasyPrint / fpdf2) et endpoint d'export.
 
-- [ ] **Frontend — Upload et affichage** — Création de la page d'upload audio, de l'affichage du transcript et de la visualisation du résumé.
+- [x] **Frontend — Upload et affichage** — Création de la page d'upload audio, de l'affichage du transcript et de la visualisation du résumé.
 
 - [ ] **Frontend — Export PDF et intégration complète** — Ajout du bouton d'export PDF et connexion du flux complet : upload → transcription → résumé → PDF.
