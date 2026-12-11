@@ -4,6 +4,7 @@ export interface UploadResponse {
   original_name: string;
   content_type: string;
   size: number;
+  language?: string | null;
   created_at: string;
 }
 
@@ -54,6 +55,10 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     throw new Error(data?.detail ?? `La requête a échoué (code ${response.status}).`);
   }
   return data as T;
+}
+
+export function listAudios(): Promise<UploadResponse[]> {
+  return request<UploadResponse[]>(`${API_BASE_URL}/audios`);
 }
 
 export function uploadAudio(file: File): Promise<UploadResponse> {

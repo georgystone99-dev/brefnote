@@ -21,6 +21,7 @@ class Audio(Base):
     content_type = Column(String, nullable=False)
     size = Column(Integer, nullable=False)
     storage_path = Column(String, nullable=False)
+    language = Column(String, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     def __repr__(self):
@@ -29,6 +30,11 @@ class Audio(Base):
 
 def init_db():
     Base.metadata.create_all(bind=engine)
+    # lightweight migration for existing local DBs
+    with engine.begin() as conn:
+        cols = [row[1] for row in conn.exec_driver_sql("PRAGMA table_info(audios)").fetchall()]
+        if "language" not in cols:
+            conn.exec_driver_sql("ALTER TABLE audios ADD COLUMN language VARCHAR")
 
 
 def get_db():

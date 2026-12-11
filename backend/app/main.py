@@ -75,6 +75,23 @@ async def upload_audio(
     }
 
 
+@app.get("/audios")
+def list_audios(session: Session = Depends(get_db)):
+    audios = session.query(Audio).order_by(Audio.created_at.desc(), Audio.id.desc()).all()
+    return [
+        {
+            "id": a.id,
+            "filename": a.filename,
+            "original_name": a.original_name,
+            "content_type": a.content_type,
+            "size": a.size,
+            "language": a.language,
+            "created_at": a.created_at,
+        }
+        for a in audios
+    ]
+
+
 @app.post("/audio/{audio_id}/transcribe")
 def transcribe_audio(
     audio_id: int,
@@ -99,6 +116,9 @@ def transcribe_audio(
             status_code=400,
             detail="Langue non supportée. Seules le français (fr) et l'anglais (en) sont acceptées.",
         )
+
+    audio.language = result["language"]
+    session.commit()
 
     return {
         "id": audio.id,
