@@ -201,16 +201,19 @@
 }
 .pill--green { color: #1F9D63; }
 .hero__art {
-  flex: 0 0 260px;
+  flex: 0 0 320px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  align-self: stretch;
 }
 .mascot {
-  width: 240px;
-  max-width: 100%;
+  width: min(340px, 100%);
+  max-height: 320px;
   height: auto;
   display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 24px rgba(79, 70, 229, 0.18));
 }
 
 /* Action cards */
@@ -551,10 +554,11 @@
   .nav__item span:last-child { display: inline; }
   .topbar { padding: 0 16px; }
   .content { padding: 0 16px 20px; gap: 18px; }
-  .hero { padding: 20px; min-height: auto; }
+  .hero { padding: 20px; min-height: auto; flex-direction: column; align-items: flex-start; }
   .hero__title { font-size: 34px; }
   .hero__subtitle { font-size: 16px; }
-  .hero__art { width: 180px; }
+  .hero__art { width: min(240px, 78vw); flex: none; align-self: center; display: flex; margin-top: 4px; }
+  .mascot { width: 100%; max-height: 260px; }
   .action-card { padding: 22px; min-height: auto; }
   .action-card__title { font-size: 24px; }
   .btn { width: 100%; justify-content: center; }

@@ -182,51 +182,13 @@ function formatDate(iso: string, lang: SummaryLanguage) {
 
 function Mascot() {
   return (
-    <svg className="mascot" viewBox="0 0 220 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bodyG" x1="60" y1="70" x2="170" y2="200" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#7DD3FC" />
-          <stop offset="1" stopColor="#6366F1" />
-        </linearGradient>
-        <linearGradient id="screenG" x1="80" y1="85" x2="150" y2="135" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#1E293B" />
-          <stop offset="1" stopColor="#334155" />
-        </linearGradient>
-        <linearGradient id="glow" x1="110" y1="60" x2="110" y2="210" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#A5F3FC" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#818CF8" stopOpacity="0.2" />
-        </linearGradient>
-        <filter id="shadow" x="20" y="20" width="180" height="210" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-          <feDropShadow dx="0" dy="10" stdDeviation="6" floodColor="#6366F1" floodOpacity="0.25" />
-        </filter>
-      </defs>
-      <g filter="url(#shadow)">
-        <ellipse cx="110" cy="215" rx="52" ry="10" fill="#6366F1" fillOpacity="0.18" />
-        <line x1="110" y1="38" x2="110" y2="60" stroke="#94A3B8" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="110" cy="32" r="7" fill="#A78BFA" />
-        <circle cx="110" cy="32" r="4" fill="#EDE9FE" />
-        <rect x="55" y="60" width="110" height="85" rx="28" fill="url(#bodyG)" />
-        <rect x="62" y="67" width="96" height="71" rx="22" fill="white" fillOpacity="0.18" />
-        <rect x="72" y="78" width="76" height="50" rx="14" fill="url(#screenG)" />
-        <circle cx="95" cy="100" r="6" fill="#7DD3FC" />
-        <circle cx="125" cy="100" r="6" fill="#7DD3FC" />
-        <circle cx="97" cy="98" r="2" fill="white" />
-        <circle cx="127" cy="98" r="2" fill="white" />
-        <path d="M98 114 Q110 122 122 114" stroke="#7DD3FC" strokeWidth="2.5" strokeLinecap="round" />
-        <rect x="48" y="150" width="124" height="55" rx="24" fill="url(#bodyG)" />
-        <rect x="56" y="156" width="108" height="43" rx="18" fill="white" fillOpacity="0.15" />
-        <circle cx="110" cy="177" r="10" fill="white" fillOpacity="0.25" />
-        <path d="M106 177 L109 180 L115 173" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="28" y="152" width="20" height="40" rx="10" fill="#818CF8" />
-        <rect x="172" y="152" width="20" height="40" rx="10" fill="#818CF8" />
-        <circle cx="38" cy="196" r="8" fill="#A5B4FC" />
-        <circle cx="182" cy="196" r="8" fill="#A5B4FC" />
-        <rect x="85" y="205" width="18" height="16" rx="6" fill="#818CF8" />
-        <rect x="117" y="205" width="18" height="16" rx="6" fill="#818CF8" />
-        <rect x="78" y="218" width="32" height="10" rx="5" fill="#6366F1" />
-        <rect x="110" y="218" width="32" height="10" rx="5" fill="#6366F1" />
-      </g>
-    </svg>
+    <img
+      className="mascot"
+      src="/robot-banner.png"
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+    />
   );
 }
 
